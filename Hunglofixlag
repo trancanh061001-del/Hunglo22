@@ -1,0 +1,48 @@
+local function BoostFPS()
+	local Lighting = game:GetService("Lighting")
+	local Terrain = workspace:FindFirstChildOfClass("Terrain")
+
+	-- Tối ưu ánh sáng và môi trường
+	Lighting.GlobalShadows = false
+	Lighting.FogEnd = 9e9
+	Lighting.Brightness = 1
+
+	for _, effect in ipairs(Lighting:GetChildren()) do
+		if effect:IsA("PostEffect") or effect:IsA("Atmosphere") then
+			effect:Destroy()
+		end
+	end
+
+	if Terrain then
+		Terrain.WaterWaveSize = 0
+		Terrain.WaterWaveSpeed = 0
+		Terrain.WaterReflectance = 0
+		Terrain.WaterTransparency = 0.8
+	end
+
+	-- Làm sạch vật thể hiện tại
+	local function CleanObject(obj)
+		if obj:IsA("BasePart") then
+			obj.Material = Enum.Material.SmoothPlastic
+			obj.Reflectance = 0
+			obj.CastShadow = false
+		elseif obj:IsA("Decal") or obj:IsA("Texture") then
+			obj:Destroy()
+		elseif obj:IsA("ParticleEmitter") or obj:IsA("Trail") or obj:IsA("Smoke") or obj:IsA("Fire") or obj:IsA("Sparkles") then
+			obj.Enabled = false
+		end
+	end
+
+	for _, obj in ipairs(workspace:GetDescendants()) do
+		CleanObject(obj)
+	end
+
+	-- Tự động áp dụng cho hiệu ứng/vật thể sinh ra mới khi đánh nhau
+	workspace.DescendantAdded:Connect(function(obj)
+		task.wait()
+		CleanObject(obj)
+	end)
+end
+
+pcall(BoostFPS)
+print("FPS Boost đã kích hoạt.")
